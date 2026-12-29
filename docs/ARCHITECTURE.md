@@ -1,23 +1,9 @@
-# Unix Epoch Clock — architecture and Common dependency
+# How the clock works
 
-The Clock-Unix repository owns its provider identity, formatting, tick policy, tests and releases.
-Common is the only owner of reusable arithmetic, temporal coordinates, provider ABI and validation.
+The [entry points](../src/provider.cpp) expose immutable metadata and two callbacks. The provider validates input before calculating a reading. The [formatter](../src/format.hpp) measures the UTF-8 bytes before committing any output. A buffer needs the entire label plus its final zero byte. Failed calls preserve the previous buffer and length.
 
-## Real Common dependency
+[Clock rules](../src/clock.hpp) select the next visible transition from the supplied instant. Timers are positive integral milliseconds. All evaluation state is private to the call. There is no heap, file access, global locale or background polling thread.
 
-The common/ Git submodule is pinned to Common 1.19.81 at a99ef676b0e43c7e645c81756e3fd38be0a54406.
-The provider includes Common public headers and compiles against its actual static archive,
-never private Common source files or copied ABI headers. The Common archive is compiled
-under the same portable or aggressive optimisation profile as the provider.
+The clock floor-divides the signed native microsecond instant by 1000000, preserving the sign and rounding toward negative infinity. It formats the quotient as a decimal integer. Scheduling uses a positive subsecond remainder and rounds the wait to the next whole second upward to milliseconds.
 
-Unix second conversion uses infiltratr_i64_floor_divmod; phase arithmetic uses
-infiltratr_temporal_local_microseconds_of_day. The two resource entry points remain
-the only dynamically exported provider symbols.
-
-The standalone native installer and source ZIP snapshot the exact reviewed Common
-submodule source, so installation builds offline without depending on a separately
-packaged Common runtime library. The submodule ensures shared source changes are
-reviewable and pinned rather than independently copied across provider repositories.
-
-The original source-copy provenance in SOURCE-MANIFEST.json is retained as history.
-Provider regression and independent accuracy fixtures remain mandatory.
+[The ABI check](../tools/check-elf.sh) fails the build on unexpected exports, imports, shared libraries or startup hooks. The final Debian payload is extracted and tested again.

@@ -1,42 +1,19 @@
-# Unix Epoch Clock — computational and historical model
+# Reading the Unix Epoch Clock
 
-| Field | Value |
-| --- | --- |
-| Stable provider ID | `unix` |
-| Resource kind | `clock` |
-| Canonical compiled name | `Unix Epoch Clock.so` |
-| Intended installation | `/System/Resources/Clocks/Unix Epoch Clock.so` |
+The reading is one signed decimal integer rather than hours, minutes and seconds. Zero denotes the epoch. Positive values follow it and negative values precede it. Each day in the numerical Unix model contributes 86400 seconds.
 
-## Maintained model
+At the epoch the reading is 0. One second later it is 1. One second before it is -1. At 00:00 UTC on 2 January 1970 it is 86400. An instant one microsecond before the epoch also reads -1, because the clock floors negative fractions rather than truncating toward zero.
 
-Signed Unix seconds measured from the UTC epoch over representable native instants.
+## Calculation
 
-## Historical scope / fidelity limitation
+The clock floor-divides the signed native microsecond instant by 1000000, preserving the sign and rounding toward negative infinity. It formats the quotient as a decimal integer. Scheduling uses a positive subsecond remainder and rounds the wait to the next whole second upward to milliseconds.
 
-**Implemented interpretation:** Unix epoch-seconds count.
+## Limits
 
-**Fidelity boundary:** Numerical epoch time, not a historic wall-clock convention.
+Locale, local offset, coordinates, seconds toggle and vertical display flag do not alter the integer reading. The model follows Unix seconds rather than a leap-second-aware elapsed atomic-time count. It does not impose a 32-bit signed timestamp limit.
 
-This is an account of the implemented model, not a claim that a particular mathematical projection was observed or officially used in every historical period. Where the source model uses approximations, retrospective continuation or external ICU/CLDR authorities, that distinction must remain explicit.
+## Background
 
-## Observable behaviour
+Unix epoch notation is a modern computer time coordinate, distinct from traditional wall-clock or calendar displays.
 
-The clock owns both its notation and next-visible-tick scheduling. It does not require user-supplied geographic coordinates for its stated model. Elapsed-duration calculations in Common do not provide a fallback absolute clock-face implementation.
-
-## Unsupported inputs and reproducibility
-
-Missing providers are unavailable; consumers must not substitute a different provider with a similar name. Malformed or out-of-range inputs must return an explicit failure without modifying outputs. Module metadata must convey its true ID and kind, independent of filename ordering.
-
-## Provenance
-
-The model and boundary above are documented from the current resource build map, Calendar model matrix and Common historical-fidelity audit. Independent qualification and unresolved limitations are now recorded in [the forensic audit](FORENSIC-AUDIT.md).
-
-- [Libraries/Common temporal sources](https://github.com/Infiltrator-Projects/Libraries/tree/main/resources/temporal)
-- [Current canonical build catalogue](https://github.com/Infiltrator-Projects/Libraries/blob/main/resources/temporal/Makefile)
-- [Calendar chronology and clock models](https://github.com/Infiltrator-Projects/Calendar/blob/main/docs/MODELS.md)
-- [Historical fidelity audit](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_HISTORICAL_FIDELITY.md)
-- [Temporal discovery and executable provider ABI](https://github.com/Infiltrator-Projects/Libraries/blob/main/docs/TEMPORAL_PROVIDERS.md)
-
-## Source provenance
-
-The original Common 1.19.78 extraction is historical evidence. Current builds use the authoritative pinned Common submodule. See [source record](../SOURCE.md) and [recorded results](../VALIDATION-RESULTS.json). The operational model, worked examples and limitations are maintained in [GUIDE.json](GUIDE.json).
+The model is implemented in [clock.hpp](../src/clock.hpp) and checked separately in [reference.hpp](../tests/reference.hpp).
