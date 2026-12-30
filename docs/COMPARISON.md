@@ -1,3 +1,5 @@
+> These timings describe a prior release. For the current workload see the [benchmark procedure](reference/REBUILD.md).
+
 # Unix Epoch Clock on Linux x86-64
 
 The released C 1.0.12 module occupied 14,472 bytes. The stripped C++20 1.0.13 portable module occupies 13,504 bytes, a reduction of 6.7%. The trained native module occupies 13,504 bytes on this host. Both builds have zero dynamic imports and zero required libraries.
