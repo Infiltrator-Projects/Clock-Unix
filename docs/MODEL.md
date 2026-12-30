@@ -1,6 +1,6 @@
 # Unix Epoch Clock · model
 
-[Complete reference](reference/README.md) · [Rebuild and test](reference/REBUILD.md) · [Coverage register](reference/COVERAGE.md)
+[Reference manual, reconstruction and verification (PDF)](GUIDE.pdf)
 
 Unix time supplies an integer count anchored at midnight UTC on 1 January 1970. It is widely used for timestamps and elapsed-time arithmetic. This interface accepts microseconds and presents completed POSIX seconds. The count remains independent of the local civil offset.
 
