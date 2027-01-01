@@ -23,3 +23,7 @@ The portable resource is `build/Unix Epoch Clock.so`. Use `make deb` in a clean 
 ## Model boundary
 
 Every POSIX day contributes 86400 nominal seconds. A separate leap second label cannot be recovered. Clock adjustments can repeat a value. This count supplies no monotonic ordering guarantee for a running machine.
+
+## Installed files
+
+The portable and native packages install `/System/Libraries/Clocks/Unix Epoch.so` and `/System/Resources/Manuals/Clocks/Unix Epoch.pdf`. The package identifier remains `clock-unix`.
